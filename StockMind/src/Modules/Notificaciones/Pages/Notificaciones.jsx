@@ -1,74 +1,111 @@
 import { useState } from 'react'
-import { BellOff, CheckCheck } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { BellOff, CheckCheck, Send, Smartphone } from 'lucide-react'
+import { toast } from 'sonner'
 
 import SearchBar from '../../../Shared/Forms/SearchBar'
 import FiltroChips from '../../../Shared/Components/UI/FiltroChips'
 import EstadoVacio from '../../../Shared/Components/Feedback/EstadoVacio'
-import Boton from '../../../Shared/Components/UI/Boton'
 import MensajeError from '../../../Shared/Components/Feedback/MensajeError'
-import { useCarga } from '../../../Shared/Hooks/useCarga'
-import { mensajeError } from '../../../Core/Services/apiUtils'
+import Boton from '../../../Shared/Components/UI/Boton'
 import { incluyeTexto } from '../../../Shared/Utils/texto'
+import useAuth from '../../Auth/Hooks/useAuth'
+import { usuarioTieneRol } from '../../Auth/Utils/roles'
+import {
+    notificacionesDe,
+    useContadorNotificaciones,
+    useMarcarLeida,
+    useMarcarTodasLeidas,
+    useNotificaciones,
+} from '../../../hooks/useNotificaciones'
+import { prefijoRol, rutaDeNotificacion } from '../Utils/rutasNotificacion'
 
 import TarjetaNotificacion from '../Components/TarjetaNotificacion'
-import {
-    marcarNotificacionLeida as marcarNotificacionLeidaApi,
-    marcarTodasNotificacionesLeidas,
-    obtenerNotificaciones,
-} from '../Services/notificacionesService'
 
 /**
- * Centro de notificaciones. Cada rol le pasa su lista:
- * <Notificaciones datos={notificacionesAprendiz} />
+ * Centro de notificaciones interno. Los pushes solo avisan: después de
+ * recibirlos se refetcha esta lista, que es la fuente de verdad.
  */
 const Notificaciones = () => {
-    const { datos: notificaciones = [], cargando, error, recargar } =
-        useCarga(obtenerNotificaciones, 'notificaciones')
-    const notificacionesCargadas = notificaciones ?? []
+    const navigate = useNavigate()
+    const { usuario } = useAuth()
+    const esAdmin = usuarioTieneRol(usuario, 'admin')
+    const prefijo = prefijoRol(usuario)
+
+    const consulta = useNotificaciones()
+    const contador = useContadorNotificaciones()
+    const marcarLeida = useMarcarLeida()
+    const marcarTodas = useMarcarTodasLeidas()
+
     const [busqueda, setBusqueda] = useState('')
     const [filtro, setFiltro] = useState('Todas')
-    const [errorAccion, setErrorAccion] = useState('')
 
-    const sinLeer = notificacionesCargadas.filter((n) => !n.leida).length
+    const notificaciones = notificacionesDe(consulta)
+    const sinLeer = Number(contador.data ?? notificaciones.filter((n) => !n.leida).length)
 
-    const visibles = notificacionesCargadas.filter((n) => {
+    const visibles = notificaciones.filter((n) => {
         const coincideFiltro = filtro === 'Todas' || !n.leida
-        const coincideTexto = incluyeTexto(n.titulo + n.mensaje, busqueda)
+        const coincideTexto = incluyeTexto(`${n.titulo} ${n.mensaje}`, busqueda)
         return coincideFiltro && coincideTexto
     })
 
-    const marcarLeida = async (id) => {
-        setErrorAccion('')
+    const abrir = async (notificacion) => {
+        if (!notificacion.leida) {
+            try {
+                await marcarLeida.mutateAsync(notificacion.id)
+            } catch (error) {
+                toast.error(error.message)
+            }
+        }
+
+        navigate(rutaDeNotificacion(notificacion, { usuario }), {
+            state: { notificacion },
+        })
+    }
+
+    const marcarTodo = async () => {
         try {
-            await marcarNotificacionLeidaApi(id)
-            recargar()
-        } catch (errorPeticion) {
-            setErrorAccion(mensajeError(errorPeticion))
+            await marcarTodas.mutateAsync()
+            toast.success('Todas las notificaciones quedaron marcadas como leídas.')
+        } catch (error) {
+            toast.error(error.message)
         }
     }
 
-    const marcarTodas = async () => {
-        setErrorAccion('')
-        try {
-            await marcarTodasNotificacionesLeidas()
-            recargar()
-        } catch (errorPeticion) {
-            setErrorAccion(mensajeError(errorPeticion))
-        }
+    if (consulta.isError) {
+        return <MensajeError>{consulta.error.message}</MensajeError>
     }
 
     return (
         <section className="mx-auto max-w-[860px]">
-            {(error || errorAccion) && <MensajeError>{error || errorAccion}</MensajeError>}
             <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-[#64748b]">
                     {sinLeer > 0 ? `Tienes ${sinLeer} notificaciones sin leer.` : 'Estás al día.'}
                 </p>
-                {sinLeer > 0 && (
-                    <Boton variante="secundario" icono={CheckCheck} onClick={marcarTodas}>
-                        Marcar todas como leídas
+                <div className="flex flex-wrap gap-3">
+                    {sinLeer > 0 && (
+                        <Boton
+                            variante="secundario"
+                            icono={CheckCheck}
+                            disabled={marcarTodas.isPending}
+                            onClick={marcarTodo}
+                        >
+                            Marcar todas como leídas
+                        </Boton>
+                    )}
+                    <Boton
+                        variante="secundario"
+                        icono={Smartphone}
+                        to={`${prefijo}/notificaciones/dispositivos`}
+                    >
+                        Mis dispositivos push
                     </Boton>
-                )}
+                    {esAdmin && (
+                        <Boton to={`${prefijo}/notificaciones/push`} icono={Send}>
+                            Enviar notificación push
+                        </Boton>
+                    )}
+                </div>
             </div>
 
             <SearchBar
@@ -81,19 +118,40 @@ const Notificaciones = () => {
                 opciones={['Todas', 'Sin leer']}
                 valor={filtro}
                 onCambiar={setFiltro}
-                conteos={{ Todas: notificacionesCargadas.length, 'Sin leer': sinLeer }}
+                conteos={{ Todas: notificaciones.length, 'Sin leer': sinLeer }}
             />
 
-            {cargando ? (
+            {consulta.isLoading ? (
                 <p className="py-8 text-center text-sm text-[#64748b]">Cargando notificaciones...</p>
             ) : visibles.length > 0 ? (
                 <div className="space-y-4">
                     {visibles.map((notificacion) => (
-                        <TarjetaNotificacion key={notificacion.id} notificacion={notificacion} onMarcarLeida={marcarLeida} />
+                        <TarjetaNotificacion
+                            key={notificacion.id}
+                            notificacion={notificacion}
+                            onAbrir={abrir}
+                            onMarcarLeida={abrir}
+                        />
                     ))}
+
+                    {consulta.hasNextPage && (
+                        <div className="text-center">
+                            <Boton
+                                variante="secundario"
+                                disabled={consulta.isFetchingNextPage}
+                                onClick={() => consulta.fetchNextPage()}
+                            >
+                                {consulta.isFetchingNextPage ? 'Cargando...' : 'Cargar más'}
+                            </Boton>
+                        </div>
+                    )}
                 </div>
             ) : (
-                <EstadoVacio icono={BellOff} titulo="No hay notificaciones" descripcion="Cuando pase algo con tus elementos o reportes, te avisaremos aquí." />
+                <EstadoVacio
+                    icono={BellOff}
+                    titulo="No hay notificaciones"
+                    descripcion="Cuando pase algo con tus elementos o reportes, te avisaremos aquí."
+                />
             )}
         </section>
     )

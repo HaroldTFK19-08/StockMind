@@ -33,7 +33,7 @@ const ReportarDano = ({ rutaReportes = '/aprendiz/reportes' }) => {
     )
     const { datos: elementos = [], cargando: cargandoElementos, error: errorElementos } =
         useCarga(obtenerMisElementos, 'mis-elementos-reporte')
-    const { register, handleSubmit, watch, errors, isSubmitting, enviarReporte, reporteEnviado, nuevoReporte, errorEnvio } =
+    const { register, handleSubmit, watch, setValue, errors, isSubmitting, enviarReporte, reporteEnviado, nuevoReporte, errorEnvio } =
         useReportarDano(state?.elementoId ?? '', perfil?.apprentice?.id)
 
     const descripcion = watch('descripcion') ?? ''
@@ -70,7 +70,33 @@ const ReportarDano = ({ rutaReportes = '/aprendiz/reportes' }) => {
                     <p className="py-8 text-center text-sm text-[#64748b]">Cargando tus datos y elementos...</p>
                 ) : (
                 <form onSubmit={handleSubmit(enviarReporte)} noValidate className="space-y-7">
-                    <SelectorElemento elementos={elementos ?? []} register={register} seleccionado={watch('elementoId')} error={errors.elementoId} />
+                    {/* Elemento afectado: se muestra el nombre y se envía el element_id */}
+                    <Campo etiqueta="Elemento a reportar" htmlFor="elementoId" error={errors.elementoId?.message}>
+                        <select
+                            id="elementoId"
+                            className={claseInput}
+                            {...register('elementoId', {
+                                required: 'Selecciona el elemento dañado',
+                            })}
+                        >
+                            <option value="">Selecciona un elemento</option>
+                            {(elementos ?? []).map((elemento) => {
+                                const bloqueado = elemento.estado !== 'Buen estado'
+                                return (
+                                    <option key={elemento.id} value={elemento.id} disabled={bloqueado}>
+                                        {elemento.nombre}{bloqueado ? ` (${elemento.estado})` : ''}
+                                    </option>
+                                )
+                            })}
+                        </select>
+                    </Campo>
+
+                    <SelectorElemento
+                        elementos={elementos ?? []}
+                        seleccionado={watch('elementoId')}
+                        onSeleccionar={(id) => setValue('elementoId', id, { shouldValidate: true, shouldDirty: true })}
+                        error={errors.elementoId}
+                    />
 
                     <Campo etiqueta="Tipo de daño" htmlFor="tipoDano" error={errors.tipoDano?.message}>
                         <select id="tipoDano" className={claseInput} {...register('tipoDano', { required: 'Elige el tipo de daño' })}>

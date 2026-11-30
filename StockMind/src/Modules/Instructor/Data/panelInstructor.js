@@ -12,6 +12,7 @@ const panelInstructor = {
         '/instructor/perfil': 'Mi perfil',
         '/instructor/perfil/editar': 'Editar datos',
         '/instructor/notificaciones': 'Notificaciones',
+        '/instructor/notificaciones/dispositivos': 'Mis dispositivos push',
     },
 }
 

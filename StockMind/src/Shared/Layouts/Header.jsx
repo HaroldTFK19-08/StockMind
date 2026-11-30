@@ -1,6 +1,8 @@
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
-import { Bell, Menu, UserRound } from "lucide-react";
+import { Menu, UserRound } from "lucide-react";
+
+import NotificationCenter from "../../Modules/Notificaciones/Components/NotificationCenter";
 
 export default function Cabecera({ contenido, enlacePerfil, enlaceNotificaciones, onAbrirMenu, menuAbierto = false }) {
     // Clase base para botones/iconos del header: consistente, accesible y con feedback visual.
@@ -34,10 +36,7 @@ export default function Cabecera({ contenido, enlacePerfil, enlaceNotificaciones
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-                <Link to={enlaceNotificaciones} aria-label="Notificaciones" className={`relative ${claseBoton}`}>
-                    <Bell size={21} strokeWidth={1.8} />
-                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#39A900] ring-2 ring-white" />
-                </Link>
+                <NotificationCenter rutaNotificaciones={enlaceNotificaciones} />
                 <Link
                     to={enlacePerfil}
                     aria-label="Mi perfil"

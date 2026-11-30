@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Building2, FileBarChart, LayoutDashboard, Layers, Package, Users } from 'lucide-react'
+import { ArrowLeftRight, Building2, FileBarChart, GraduationCap, LayoutDashboard, Layers, Package, Send, Shield, Users } from 'lucide-react'
 
 const panelAdmin = {
     enlaces: [
@@ -9,6 +9,9 @@ const panelAdmin = {
         { id: 5, titulo: 'Movimientos', ruta: '/admin/movimientos', icono: ArrowLeftRight },
         { id: 6, titulo: 'Reportes', ruta: '/admin/reportes', icono: FileBarChart },
         { id: 7, titulo: 'Usuarios', ruta: '/admin/usuarios', icono: Users },
+        { id: 8, titulo: 'Roles', ruta: '/admin/roles', icono: Shield },
+        { id: 9, titulo: 'Fichas', ruta: '/admin/fichas', icono: GraduationCap },
+        { id: 10, titulo: 'Notificaciones push', ruta: '/admin/notificaciones/push', icono: Send },
     ],
     rutaPerfil: '/admin/perfil',
     rutaNotificaciones: '/admin/notificaciones',
@@ -18,6 +21,8 @@ const panelAdmin = {
         '/admin/perfil': 'Mi perfil',
         '/admin/perfil/editar': 'Editar datos',
         '/admin/notificaciones': 'Notificaciones',
+        '/admin/notificaciones/dispositivos': 'Mis dispositivos push',
+        '/admin/notificaciones/push': 'Enviar notificación push',
     },
 }
 

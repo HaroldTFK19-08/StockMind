@@ -2,10 +2,10 @@ import { Package } from 'lucide-react'
 import { tiposElemento } from '../../Elementos/Data/misElementos'
 
 /**
- * Tarjetas para elegir el elemento dañado (funcionan como radio buttons).
- * Los elementos que ya están dañados o en reparación salen bloqueados.
+ * Tarjetas para elegir el elemento dañado.
+ * Controlado por props para poder sincronizar con el input element_id.
  */
-const SelectorElemento = ({ elementos, register, seleccionado, error }) => (
+const SelectorElemento = ({ elementos, seleccionado, onSeleccionar, error }) => (
     <fieldset>
         <legend className="mb-3 text-sm font-semibold text-[#081B28]">¿Qué elemento presenta el daño?</legend>
 
@@ -21,13 +21,18 @@ const SelectorElemento = ({ elementos, register, seleccionado, error }) => (
                 if (bloqueado) clases = 'cursor-not-allowed border-[#edf2f7] bg-[#F7F9F6] opacity-60'
 
                 return (
-                    <label key={elemento.id} className={`flex items-center gap-3 rounded-[16px] border-2 p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#39A900] ${clases}`}>
+                    <label
+                        key={elemento.id}
+                        className={`flex items-center gap-3 rounded-[16px] border-2 p-3 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#39A900] ${clases}`}
+                    >
                         <input
                             type="radio"
+                            name="elementoId-selector"
                             value={elemento.id}
+                            checked={activo}
                             disabled={bloqueado}
+                            onChange={() => onSeleccionar(String(elemento.id))}
                             className="sr-only"
-                            {...register('elementoId', { required: 'Selecciona el elemento dañado' })}
                         />
                         <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-[#F4F7FA] text-[#39A900]">
                             {tipo?.imagen ? <img src={tipo.imagen} alt="" className="h-full w-full object-cover" /> : <Icono size={24} />}

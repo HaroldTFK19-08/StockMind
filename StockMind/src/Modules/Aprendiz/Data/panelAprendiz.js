@@ -14,6 +14,7 @@ const panelAprendiz = {
         '/aprendiz/perfil': 'Mi perfil',
         '/aprendiz/perfil/editar': 'Editar datos',
         '/aprendiz/notificaciones': 'Notificaciones',
+        '/aprendiz/notificaciones/dispositivos': 'Mis dispositivos push',
     },
 }
 

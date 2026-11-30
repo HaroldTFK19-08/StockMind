@@ -15,6 +15,7 @@ const panelCuentaDante = {
         '/cuentadante/perfil': 'Mi perfil',
         '/cuentadante/perfil/editar': 'Editar datos',
         '/cuentadante/notificaciones': 'Notificaciones',
+        '/cuentadante/notificaciones/dispositivos': 'Mis dispositivos push',
     },
 }
 

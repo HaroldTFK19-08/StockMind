@@ -13,6 +13,7 @@ const useReportarDano = (elementoInicial = '', apprenticeId) => {
         handleSubmit,
         watch,
         reset,
+        setValue,
         formState: { errors, isSubmitting },
     } = useForm({
         mode: 'onTouched',
@@ -55,7 +56,7 @@ const useReportarDano = (elementoInicial = '', apprenticeId) => {
         setErrorEnvio('')
     }
 
-    return { register, handleSubmit, watch, errors, isSubmitting, enviarReporte, reporteEnviado, nuevoReporte, errorEnvio }
+    return { register, handleSubmit, watch, setValue, errors, isSubmitting, enviarReporte, reporteEnviado, nuevoReporte, errorEnvio }
 }
 
 export default useReportarDano

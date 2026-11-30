@@ -10,6 +10,7 @@ import { mensajeError } from '../../../Core/Services/apiUtils'
 
 import DatoPerfil from '../Components/DatoPerfil'
 import ModalContrasena from '../Components/ModalContrasena'
+import InterruptorPush from '../../../components/InterruptorPush'
 import useAuth from '../../Auth/Hooks/useAuth'
 import { obtenerUsuario } from '../../Administrador/Services/usuariosService'
 
@@ -111,8 +112,9 @@ const Perfil = ({ rutaEditar }) => {
                     </Tarjeta>
 
                     <Tarjeta titulo="Preferencias">
-                        <p className="text-sm leading-6 text-[#64748b]">
-                            Las preferencias de notificaciones no se pueden guardar todavía porque el backend no ofrece un endpoint para ellas.
+                        <InterruptorPush />
+                        <p className="mt-2 text-xs leading-5 text-[#64748b]">
+                            El permiso se solicita solo cuando actives el interruptor. El token FCM no se guarda en este navegador.
                         </p>
                     </Tarjeta>
                 </div>

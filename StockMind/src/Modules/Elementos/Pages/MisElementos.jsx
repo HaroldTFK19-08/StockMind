@@ -42,6 +42,11 @@ const MisElementos = ({ rutaReportar = '/aprendiz/reportes/reportarDano' }) => {
 
             {cargando ? (
                 <p className="py-8 text-center text-sm text-[#64748b]">Cargando tus elementos...</p>
+            ) : elementos.length === 0 ? (
+                <EstadoVacio
+                    titulo="No tienes elementos asignados"
+                    descripcion="Cuando te asignen un elemento, aparecerá aquí para que puedas consultarlo y reportar novedades."
+                />
             ) : filtrados.length > 0 ? (
                 <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {filtrados.map((elemento) => (

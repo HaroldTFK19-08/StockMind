@@ -10,39 +10,27 @@ import { actualizarConArchivos, crearConArchivos, obtenerTodos, obtenerUno } fro
 
 export const obtenerElementos = () => obtenerTodos('/elementos')
 
+// Elementos asignados al aprendiz autenticado.
 export const obtenerMisElementos = async () => {
-    const respuesta = await api.get('/consultas/mis-solicitudes', { params: { per_page: 100 } })
-    const solicitudes = respuesta.data.data ?? respuesta.data
-    const filas = (pagina) => Array.isArray(pagina) ? pagina : pagina?.data ?? []
-    const asignaciones = filas(solicitudes.asignaciones)
-    const prestamos = filas(solicitudes.prestamos)
-    const activas = [...asignaciones, ...prestamos].filter((solicitud) => !solicitud.fecha_devolucion_real)
-    const fechaPorElemento = new Map(activas.map((solicitud) => [
-        Number(solicitud.element_id),
-        solicitud.fecha_asignacion ?? solicitud.fecha_prestamo,
-    ]))
-    const idsAsignados = new Set(fechaPorElemento.keys())
-    const inventario = await obtenerElementos()
+    const elementos = await obtenerTodos(ENDPOINTS.consultas.misElementosAsignados.ruta)
 
-    return inventario
-        .filter((elemento) => idsAsignados.has(Number(elemento.id)))
-        .map((elemento) => {
-            const condicion = String(elemento.condicion ?? elemento.estado ?? '').toLowerCase()
-            let estado = elemento.condicion ?? elemento.estado ?? 'Estado desconocido'
-            if (condicion.includes('bueno') || condicion.includes('disponible')) estado = 'Buen estado'
-            else if (condicion.includes('repar')) estado = 'En reparación'
-            else if (condicion.includes('dañ') || condicion.includes('dan')) estado = 'Dañado'
+    return elementos.map((elemento) => {
+        const condicion = String(elemento.condicion ?? elemento.estado ?? '').toLowerCase()
+        let estado = elemento.condicion ?? elemento.estado ?? 'Estado desconocido'
+        if (condicion.includes('bueno') || condicion.includes('disponible')) estado = 'Buen estado'
+        else if (condicion.includes('repar')) estado = 'En reparación'
+        else if (condicion.includes('dañ') || condicion.includes('dan')) estado = 'Dañado'
 
-            return {
-                ...elemento,
-                tipo: elemento.category?.nombre ?? 'Elemento',
-                categoria: elemento.category?.nombre ?? 'Elemento',
-                placa: elemento.codigo_inventario ?? '—',
-                ambiente: elemento.environment?.nombre ?? 'Sin ambiente',
-                estado,
-                asignadoDesde: fechaPorElemento.get(Number(elemento.id)),
-            }
-        })
+        return {
+            ...elemento,
+            tipo: elemento.category?.nombre ?? elemento.tipo ?? 'Elemento',
+            categoria: elemento.category?.nombre ?? elemento.categoria ?? 'Elemento',
+            placa: elemento.codigo_inventario ?? elemento.placa ?? '—',
+            ambiente: elemento.environment?.nombre ?? elemento.ambiente ?? 'Sin ambiente',
+            estado,
+            asignadoDesde: elemento.asignadoDesde ?? elemento.fecha_asignacion ?? elemento.fecha_prestamo ?? elemento.pivot?.created_at,
+        }
+    })
 }
 
 // El backend todavía no filtra por ambiente, así que se filtra aquí
