@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 
@@ -5,11 +6,13 @@ const RegistroInput = ({
     icon: Icon,
     name,
     type = 'text',
+    label,
     placeholder,
     register,
     error,
     rules,
-    password = false
+    password = false,
+    autoComplete
 }) => {
     const [visible, setVisible] = useState(false)
 
@@ -18,7 +21,17 @@ const RegistroInput = ({
         : type
 
     return (
-        <div className="mb-4 w-full">
+        <div className="mb-1 w-full">
+            {label && (
+                <label
+                    htmlFor={name}
+                    className="mb-1.5 block text-sm font-semibold text-slate-700"
+                >
+                    {label}
+                </label>
+            )}
+
+            {/* Contenedor del campo con icono y estados visuales mejorados (hover/focus/error). */}
             <div className="group relative">
                 <Icon
                     size={18}
@@ -26,7 +39,7 @@ const RegistroInput = ({
                     className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 transition-colors duration-300 ${
                         error
                             ? 'text-red-500'
-                            : 'text-gray-500 group-focus-within:text-sena'
+                            : 'text-gray-500 group-hover:text-sena-dark group-focus-within:text-sena'
                     }`}
                 />
 
@@ -34,11 +47,16 @@ const RegistroInput = ({
                     id={name}
                     type={tipoInput}
                     placeholder={placeholder}
+                    autoComplete={autoComplete}
+                    spellCheck={type === 'email' ? false : undefined}
+                    required={Boolean(rules && rules.required)}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? `${name}-error` : undefined}
                     {...register(name, rules)}
-                    className={`w-full rounded-xl border bg-[#F3F4F6] px-[45px] py-3.5 pr-12 text-sm text-text-primary outline-none transition-all duration-300 placeholder:text-gray-500 focus:bg-white focus:ring-4 ${
+                    className={`min-h-12 w-full rounded-xl border bg-slate-50/60 px-11 py-3 pr-11 text-[15px] text-text-primary outline-none transition-all duration-300 placeholder:text-slate-400 hover:border-slate-400 focus:bg-white focus:ring-4 ${
                         error
                             ? 'border-red-400 focus:border-red-400 focus:ring-red-500/10'
-                            : 'border-transparent focus:border-sena/30 focus:ring-sena/10'
+                            : 'border-slate-300 focus:border-sena focus:ring-sena/15'
                     }`}
                 />
 
@@ -46,7 +64,8 @@ const RegistroInput = ({
                     <button
                         type="button"
                         onClick={() => setVisible((prev) => !prev)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-gray-500 transition-colors hover:text-sena"
+                        aria-pressed={visible}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-slate-100 hover:text-sena"
                         aria-label={
                             visible
                                 ? 'Ocultar contraseña'
@@ -62,11 +81,24 @@ const RegistroInput = ({
                 )}
             </div>
 
-            {error && (
-                <p className="mt-1.5 px-1 text-xs font-medium text-red-500">
-                    {error.message}
-                </p>
-            )}
+            <div className="min-h-5 px-1 pt-1">
+                <AnimatePresence initial={false}>
+                    {error && (
+                        <motion.p
+                            key={error.message}
+                            initial={{ opacity: 0, y: -4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -2 }}
+                            transition={{ duration: 0.2 }}
+                            id={`${name}-error`}
+                            role="alert"
+                            className="text-xs font-medium text-red-500"
+                        >
+                            {error.message}
+                        </motion.p>
+                    )}
+                </AnimatePresence>
+            </div>
         </div>
     )
 }

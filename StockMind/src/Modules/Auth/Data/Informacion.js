@@ -6,6 +6,7 @@ export const loginData = {
     passwordPlaceholder: 'Contraseña',
     olvidarPassword: '¿Olvidaste tu contraseña?',
     botonLogin: 'INICIAR SESIÓN',
+    ayudaAcceso: 'Tu cuenta debe estar activa y tener un rol asignado para iniciar sesión.',
     logo: {
         stockmind: StockMind
     },
@@ -17,7 +18,7 @@ export const loginData = {
     },
     rutas: {
         inicio: '/',
-        registro: '/registropaso1',
-        inicioAprendiz: '/inicioaprendiz'
+        registro: '/registro',
+        inicioAprendiz: '/aprendiz/home'
     }
 }
